@@ -516,7 +516,7 @@ alone.
 
 Over-representation analysis (ORA) tests whether the significant genes
 are enriched in known biological categories. Because only 63 genes pass
-the FDR threshold (\|log2FC\|\<0.05 criteria), we complement ORA with
+the FDR threshold (\|log2FC\|\<0.5 criteria), we complement ORA with
 gene set enrichment analysis (GSEA), which uses all genes ranked by
 their moderated t-statistic and needs no cutoff. Considering a
 permissive criteria with FDR \<0.05, the significant genes quantity
@@ -652,8 +652,8 @@ together with the early-response genes EGR1, EGR2, EGR3, FOSB and SGK1.
 They go up together, which points to a coordinated response and not
 noise from isolated genes.
 
-**Lower block (blue in T1D)**:, GNG11, F13A1, SPARC, SMAD1, IL1A, REPS1
-and others, with lower expression in T1D. MPL, GNG11, F13A1 and SPARC
+**Lower block (blue in T1D)**: GNG11, F13A1, SPARC, SMAD1, IL1A, REPS1
+and others, with lower expression in T1D.GNG11, F13A1 and SPARC
 are linked to platelets or megakaryocytes. This suggests less platelet
 contamination in the T1D samples. I have not checked this against the
 literature, so treat it as a hypothesis.
@@ -715,7 +715,7 @@ ggsave("results/figures/sensitivity_venn.png", p_venn, width = 6, height = 5, dp
 - Overlap: 76 probes appear in all three models, 46 only in the first
   two, and only 3 are exclusive to the full model.
 
-- Spearman correlation of the t-statistics: 0.983 for all correlations.
+- Spearman correlation of the t-statistics: 1.000 between the first two models and 0.983 with the full model.
 
 Sex barely changes anything. Age reduces the number of significant
 probes from 126 to 80, although the gene order hardly changes, because
@@ -736,29 +736,19 @@ tapply(pd$age, pd$group, summary)
 t.test(age ~ group, data = pd)
 ```
 
-Moderated t-statistics were highly concordant across the three models
-(Spearman ρ = 0.984–1.000), indicating that gene ranking was stable. Sex
-had a negligible effect (120 vs. 118 significant probesets at FDR \<
-0.05), whereas adding age reduced this number to 68, of which 65 were
-shared with both simpler models. Age did not differ significantly
-between groups (mean 10.96 vs. 9.47 years in controls and T1D; Welch's
-t-test p = 0.18; Wilcoxon rank-sum test p = 0.095), so this reduction is
-more consistent with the removal of age-related variance, which was
-associated with monocyte-marker scores (p = 0.002), than with
-confounding. We therefore retained the fully adjusted model as the
-primary analysis, as the more conservative choice.
+Moderated t-statistics were highly concordant across the three models (Spearman ρ = 1.000 between group and group + sex, and 0.983 with the full model), indicating that gene ranking was stable. Sex had a negligible effect (125 vs. 126 significant probesets at FDR < 0.05), whereas adding age reduced this number to 80, of which 76 were shared with both simpler models. Age did not differ significantly between groups (mean 10.96 vs. 9.47 years in controls and T1D; Welch's t-test p = 0.18; Wilcoxon rank-sum test p = 0.095), so the reduction is compatible with either partial confounding or the removal of age-related variance. We therefore retained the fully adjusted model as the primary analysis, as the more conservative choice.
 
 ## Key genes: individual expression
 
 To verify that the main findings were not driven by a few outlying
-samples, we examined the individual expression values of eight
+samples, we examined the individual expression values of seven
 representative genes (five up-regulated and three down-regulated in T1D)
 and estimated their effect sizes with 95% confidence intervals.
 
 ```{r key-genes}
 library(ggplot2); library(tidyr); library(dplyr)
 
-key <- c("IL1B", "EGR2", "CCR1", "FOSB", "PTGS2", "MPL", "REPS1", "IL1A")
+key <- c("IL1B", "EGR2", "CCR1", "FOSB", "PTGS2", "REPS1", "IL1A")
 probes <- res_gene %>% filter(symbol %in% key) %>% rownames()
 
 df <- as.data.frame(t(mat[probes, ]))
@@ -874,17 +864,7 @@ c(base = length(sig_sets[["group+sex+age"]]),
 res_gene[intersect(sig_sets[["group+sex+age"]], sig_adj), "symbol"]
 ```
 
-We estimated cell-type composition with marker-based scores (mean
-z-score of 4–5 canonical markers per cell type). T1D samples showed a
-non-significant trend towards higher monocyte scores (estimate = 0.30, p
-= 0.091, FDR = 0.152) and lower NK-cell (−0.486, p = 0.026) and platelet
-scores (−0.454, p = 0.013). BH correction across the five typs of cells;
-none remained significant after multiple-testing correction (FDR = 0.065
-for both). When the monocyte score was added as a covariate, 65
-probesets remained significant, 55 of them shared with the base model (
-the80 probesets of the base model), including IL1B, CCR1, PTGS2, CXCL1,
-FOSB and EGR1–3. The core inflammatory signature is therefore not
-explained by monocyte abundance alone.
+We estimated cell-type composition with marker-based scores (mean z-score of 4–5 canonical markers per cell type). T1D samples showed a non-significant trend towards higher monocyte scores (estimate = 0.30, p = 0.091, FDR = 0.152) and lower NK-cell (estimate = −0.49, p = 0.026) and platelet scores (estimate = −0.45, p = 0.013); neither remained significant after Benjamini–Hochberg (BH) correction across the five cell types (FDR = 0.065 for both). When the monocyte score was added as a covariate, 65 probesets remained significant, 55 of them shared with the 80 probesets of the base model, including IL1B, CCR1, PTGS2, CXCL1, FOSB and EGR1–3. The core inflammatory signature is therefore not explained by monocyte abundance alone.
 
 # Reproducibility
 
